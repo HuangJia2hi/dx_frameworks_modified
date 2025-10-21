@@ -19,6 +19,7 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "FreeRTOS.h"
+#include "cmsis_os2.h"
 #include "task.h"
 #include "main.h"
 #include "cmsis_os.h"
@@ -85,6 +86,12 @@ const osThreadAttr_t Remoter_attributes = {
   .stack_size = sizeof(RemoterBuffer),
   .priority = (osPriority_t) osPriorityLow,
 };
+osThreadId_t MotorHandle;
+const osThreadAttr_t Motor_attributes = {
+  .name = "Motor",
+  .cb_size = 2048,
+  .priority = (osPriority_t) osPriorityNormal,
+};
 /* Definitions for imuBinarySem01 */
 osSemaphoreId_t imuBinarySem01Handle;
 osStaticSemaphoreDef_t imuBinarySemControlBlock;
@@ -110,7 +117,7 @@ const osSemaphoreAttr_t controlBinaryIMU_attributes = {
 void StartDefaultTask(void *argument);
 void IMU_TempCtrlTask(void *argument);
 void Remoter_Task(void *argument);
-
+void DM_Motor_task(void *argument);
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
 /**
@@ -156,6 +163,7 @@ void MX_FREERTOS_Init(void) {
   /* creation of Remoter */
   RemoterHandle = osThreadNew(Remoter_Task, NULL, &Remoter_attributes);
 
+  osThreadNew(DM_Motor_task,NULL , &Motor_attributes);
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
   /* USER CODE END RTOS_THREADS */
