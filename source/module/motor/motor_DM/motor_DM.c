@@ -155,7 +155,7 @@ void PosSpeed_CtrlMotorDM(DM_motor_t *motor, float _pos, float _vel)
 
     memcpy(motor->can_cfg.data, pbuf, 4);
     memcpy(motor->can_cfg.data + 4, vbuf, 4);
-
+    motor->can_cfg.id += POS_MODE;
     motor->can_cfg.len = FDCAN_DLC_BYTES_8;
 
     can_msg_send_classical(&motor->can_cfg);
