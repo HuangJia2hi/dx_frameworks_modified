@@ -89,7 +89,7 @@ const osThreadAttr_t Remoter_attributes = {
 osThreadId_t MotorHandle;
 const osThreadAttr_t Motor_attributes = {
   .name = "Motor",
-  .cb_size = 2048,
+  .stack_size = 2048,
   .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for imuBinarySem01 */
