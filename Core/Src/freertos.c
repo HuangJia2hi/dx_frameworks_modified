@@ -101,7 +101,18 @@ const osSemaphoreAttr_t controlBinaryIMU_attributes = {
   .cb_mem = &controlBinaryIMUControlBlock,
   .cb_size = sizeof(controlBinaryIMUControlBlock),
 };
-
+/* Definitions for motorTask */
+osThreadId_t motorTaskHandle;
+uint32_t motorTaskBuffer[256];
+osStaticThreadDef_t motorTaskControlBlock;
+const osThreadAttr_t motorTask_attributes = {
+  .name = "motorTask",
+  .cb_mem = &motorTaskControlBlock,
+  .cb_size = sizeof(motorTaskControlBlock),
+  .stack_mem = &motorTaskBuffer[0],
+  .stack_size = sizeof(motorTaskBuffer),
+  .priority = (osPriority_t) osPriorityAboveNormal,  // 可按需调整
+};
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
 
@@ -110,7 +121,7 @@ const osSemaphoreAttr_t controlBinaryIMU_attributes = {
 void StartDefaultTask(void *argument);
 void IMU_TempCtrlTask(void *argument);
 void Remoter_Task(void *argument);
-
+void motor_task(void *argument);
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
 /**
@@ -155,7 +166,7 @@ void MX_FREERTOS_Init(void) {
 
   /* creation of Remoter */
   RemoterHandle = osThreadNew(Remoter_Task, NULL, &Remoter_attributes);
-
+  motorTaskHandle = osThreadNew(motor_task, NULL, &motorTask_attributes);
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
   /* USER CODE END RTOS_THREADS */
@@ -226,5 +237,14 @@ __weak void Remoter_Task(void *argument)
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
 
+__weak void motor_task(void *argument)
+
+{
+  UNUSED(argument);
+  for(;;)
+  {
+    osDelay(1);
+  }
+}
 /* USER CODE END Application */
 
