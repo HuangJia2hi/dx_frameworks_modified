@@ -19,6 +19,7 @@
 
 /* Includes ------------------------------------------------------------------*/
 #include "FreeRTOS.h"
+#include "cmsis_os2.h"
 #include "task.h"
 #include "main.h"
 #include "cmsis_os.h"
@@ -102,9 +103,25 @@ const osSemaphoreAttr_t controlBinaryIMU_attributes = {
   .cb_size = sizeof(controlBinaryIMUControlBlock),
 };
 
+
+/* Definitions for MITCtrlTask */
+osThreadId_t MITCtrlTaskHandle;
+uint32_t MITCtrlTaskBuffer[256];
+osStaticThreadDef_t MITCtrlTaskControlBlock;
+
+const osThreadAttr_t MITCtrlTask_attributes = {
+    .name       = "MITCtrlTask",
+    .cb_mem     = &MITCtrlTaskControlBlock,
+    .cb_size    = sizeof(MITCtrlTaskControlBlock),
+    .stack_mem  = MITCtrlTaskBuffer,
+    .stack_size = sizeof(MITCtrlTaskBuffer),
+    .priority   = osPriorityAboveNormal,
+};
+
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
 
+void MITCtrl(void *arguments);
 /* USER CODE END FunctionPrototypes */
 
 void StartDefaultTask(void *argument);
@@ -159,7 +176,7 @@ void MX_FREERTOS_Init(void) {
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
   /* USER CODE END RTOS_THREADS */
-
+  MITCtrlTaskHandle = osThreadNew(MITCtrl, NULL, &MITCtrlTask_attributes);
   /* USER CODE BEGIN RTOS_EVENTS */
   /* add events, ... */
   /* USER CODE END RTOS_EVENTS */
